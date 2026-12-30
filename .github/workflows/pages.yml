@@ -1,0 +1,56 @@
+name: Deploy UI to GitHub Pages
+
+# Builds a static copy of the planner UI and publishes it to GitHub Pages.
+# The API + MongoDB stay on Vercel (Pages can't run server code).
+# Set the repo variable PLANNER_API_URL to your Vercel URL, e.g. https://planner-xyz.vercel.app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Drop server-only parts for the static build
+        run: rm -rf app/api middleware.js
+      - name: Build static UI
+        env:
+          GH_PAGES: "1"
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_API_BASE: ${{ vars.PLANNER_API_URL }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_API_BASE" ]; then
+            echo "::warning::Repo variable PLANNER_API_URL is not set, so the Pages UI can't reach the API yet."
+          fi
+          npx next build
+          touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

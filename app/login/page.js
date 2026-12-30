@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { apiFetch, API_BASE, BASE_PATH, TOKEN_KEY } from "@/lib/client-config";
 
 function LoginForm() {
   const params = useSearchParams();
@@ -11,12 +12,16 @@ function LoginForm() {
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setErr("");
-    const res = await fetch("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }) });
-    if (res.ok) {
+    try {
+      const res = await apiFetch("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("That passcode didn't work.");
+      if (API_BASE && data.token) window.localStorage.setItem(TOKEN_KEY, data.token);
       const next = params.get("next");
-      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/today";
-    } else {
-      setErr("That passcode didn't work.");
+      const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/today";
+      window.location.href = BASE_PATH + safe;
+    } catch (e2) {
+      setErr(e2.message === "Failed to fetch" ? "Can't reach the planner server. Check the API address." : e2.message);
       setBusy(false);
     }
   }

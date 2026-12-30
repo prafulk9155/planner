@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useSettings, CURRENCIES } from "@/components/SettingsProvider";
 import { Page, Card } from "@/components/ui";
+import { apiFetch, goToLogin, TOKEN_KEY } from "@/lib/client-config";
 
 function Field({ label, children, help }) {
   return (
@@ -17,7 +18,19 @@ export default function Settings() {
   const { settings, save, money } = useSettings();
   const [saved, setSaved] = useState(false);
   const set = (patch) => { save(patch); setSaved(true); clearTimeout(window.__st); window.__st = setTimeout(() => setSaved(false), 1500); };
-  const logout = async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/login"; };
+  const logout = async () => {
+    await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.localStorage.removeItem(TOKEN_KEY);
+    goToLogin();
+  };
+  const backup = async () => {
+    const res = await apiFetch("/api/export");
+    if (!res.ok) return;
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = "planner-2027-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+  };
   return (
     <Page kicker={saved ? "Saved" : "Make it yours"} title="Settings">
       <div className="grid g2">
@@ -52,7 +65,7 @@ export default function Settings() {
           <div className="stack">
             <p className="muted small" style={{ margin: 0 }}>Everything is stored in your own MongoDB database. Download a backup any time.</p>
             <div className="row wrap">
-              <a className="btn" href="/api/export">Download backup (JSON)</a>
+              <button className="btn" onClick={backup}>Download backup (JSON)</button>
               <button className="pill" onClick={logout}>Log out</button>
             </div>
           </div>

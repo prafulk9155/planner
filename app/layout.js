@@ -1,10 +1,12 @@
 import "./globals.css";
 
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata = {
   title: "2027 · Planner",
   description: "A calm planner for 2027: days, health, goals, money, content and more.",
   appleWebApp: { capable: true, title: "2027", statusBarStyle: "default" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: `${base}/icon.svg`, apple: `${base}/icon.svg` },
 };
 
 export const viewport = {

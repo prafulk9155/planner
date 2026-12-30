@@ -8,8 +8,10 @@ export async function POST(req) {
     await new Promise((r) => setTimeout(r, 600)); // slow down guessing
     return NextResponse.json({ error: "Wrong passcode" }, { status: 401 });
   }
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(COOKIE, await sessionToken(), {
+  const token = await sessionToken();
+  // token is also returned for the GitHub Pages UI (cross-site cookies are blocked by Safari)
+  const res = NextResponse.json({ ok: true, token });
+  res.cookies.set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

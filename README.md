@@ -39,6 +39,7 @@ Quick UI preview without a database: set `MONGODB_URI=memory` in `.env.local` (d
 | `MONGODB_DB` | no | Database name, default `planner2027` |
 | `APP_PASSWORD` | yes in production | Passcode to open the planner |
 | `SESSION_SECRET` | no | Long random string to sign the login cookie |
+| `ALLOWED_ORIGINS` | no | Sites allowed to call the API from a browser, default `https://prafulk9155.github.io` |
 
 ## Deploy to Vercel
 
@@ -46,6 +47,19 @@ Quick UI preview without a database: set `MONGODB_URI=memory` in `.env.local` (d
 2. Add the environment variables above.
 3. In MongoDB Atlas → Network Access, allow `0.0.0.0/0` (Vercel uses changing IPs).
 4. Deploy. On iPhone, open the site in Safari → Share → **Add to Home Screen**.
+
+## Free hosting on GitHub Pages (optional, UI only)
+
+GitHub Pages only serves static files, so it can't run the API or talk to MongoDB.
+This repo can publish a static copy of the UI to Pages that calls the API on Vercel:
+
+1. Deploy to Vercel first (above) and copy its URL.
+2. In GitHub: **Settings → Secrets and variables → Actions → Variables** → add `PLANNER_API_URL` = your Vercel URL.
+3. **Settings → Pages → Source: GitHub Actions**.
+4. Push to `main` (or run the "Deploy UI to GitHub Pages" workflow). The site appears at `https://<user>.github.io/<repo>/`.
+5. If you use a custom domain for Pages, add it to `ALLOWED_ORIGINS` in Vercel (comma separated; default `https://prafulk9155.github.io`).
+
+On Pages the login token is kept in the browser's localStorage (Safari blocks cross-site cookies), sent as a `Bearer` header.
 
 ## API
 

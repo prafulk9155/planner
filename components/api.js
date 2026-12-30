@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch, goToLogin } from "@/lib/client-config";
 
 async function request(url, opts = {}) {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     ...opts,
     headers: { "content-type": "application/json", ...(opts.headers || {}) },
-    cache: "no-store",
   });
   if (res.status === 401) {
-    window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname);
+    goToLogin();
     throw new Error("Not signed in");
   }
   const data = await res.json().catch(() => ({}));
