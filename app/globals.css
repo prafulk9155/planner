@@ -201,7 +201,7 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.5; }
 .cal-day.today { outline: 2px solid var(--navy); outline-offset: -2px; }
 .cal-day.sel { background: #fff; }
 .cal-num { font-size: 12px; font-weight: 600; }
-.cal-ev { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ev { display: block; font-size: 10.5px; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-coral { background: rgba(236,143,128,.28); }
 .c-mint { background: rgba(159,211,191,.45); }
 .c-sky { background: rgba(156,195,228,.45); }
