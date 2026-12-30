@@ -16,6 +16,8 @@ async function shoot(context, names, suffix, fullPage) {
   for (const name of names) {
     await page.goto(`${BASE}/${name}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
+    // full-page shots: let the background cover the whole page; hide the Next.js dev badge
+    await page.addStyleTag({ content: ".app{position:relative}.backdrop{position:absolute!important}nextjs-portal{display:none!important}" });
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/${name}-${suffix}.png`, fullPage });
     console.log("saved", name, suffix);

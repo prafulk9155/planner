@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SettingsProvider, useSettings } from "./SettingsProvider";
 
 export const NAV = [
@@ -30,6 +30,10 @@ function Brand() {
 function Inner({ children }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // Pages depend on the user's own clock and time zone, so render them only in the browser
+  // (avoids hydration mismatches between the server/build date and the user's date).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <div className="app">
       <div className="backdrop" aria-hidden />
@@ -53,7 +57,7 @@ function Inner({ children }) {
         <button className="round" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
         <Brand />
       </div>
-      <main className="main">{children}</main>
+      <main className="main">{mounted ? children : null}</main>
     </div>
   );
 }
