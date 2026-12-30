@@ -7,6 +7,11 @@ name: Deploy UI to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "scripts/**"
+      - ".github/workflows/screenshots.yml"
   workflow_dispatch:
 
 permissions:

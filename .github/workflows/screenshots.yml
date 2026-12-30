@@ -1,0 +1,46 @@
+name: Update README screenshots
+
+# Runs the app with an in-memory demo database, seeds made-up data,
+# takes screenshots with Playwright and commits them to docs/screenshots.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/screenshots.mjs"
+      - "scripts/seed-demo.mjs"
+      - ".github/workflows/screenshots.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.49
+      - run: npx playwright install --with-deps chromium
+      - name: Start app with demo database
+        run: |
+          MONGODB_URI=memory npx next dev -p 3000 > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/data/goals >/dev/null && break; sleep 2; done
+          # warm up every page so the first screenshot isn't a compile screen
+          for p in today finances calendar health goals content vision dots reset settings; do curl -s -o /dev/null http://localhost:3000/$p; done
+      - run: node scripts/seed-demo.mjs
+      - run: node scripts/screenshots.mjs
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update README screenshots [skip ci]"
+          git push
+      - if: failure()
+        run: tail -100 dev.log || true
